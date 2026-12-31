@@ -39,7 +39,9 @@ builder.add_conditional_edges("calc_total_node",
         "EUR":"convert_to_eur_node"
     }
 )
-builder.add_edge(["convert_to_inr_node","convert_to_eur_node"],END)
+#builder.add_edge(["convert_to_inr_node","convert_to_eur_node"],END)
+builder.add_edge("convert_to_inr_node",END)
+builder.add_edge("convert_to_eur_node",END)
 graph = builder.compile()
 
 # Save the graph beside this script and open it in Windows.
