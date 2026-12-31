@@ -50,10 +50,17 @@ def chatbot(state: State) -> State:
 
     return {"messages": [response]}
 
+## staart building the graph
+
 builder = StateGraph(State)
+## add nodes 
 builder.add_node("chatbot_node",chatbot)
+
+## add edges
 builder.add_edge(START,"chatbot_node")
 builder.add_edge("chatbot_node",END)
+
+## compile the graph
 graph = builder.compile()
 
 ## test
