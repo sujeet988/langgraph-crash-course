@@ -34,3 +34,16 @@ graph= builder.compile()
 image_path = Path(__file__).with_name("simple_graph.png")
 image_path.write_bytes(graph.get_graph().draw_mermaid_png())
 os.startfile(image_path)
+
+## execute the code
+result = graph.invoke({"amount_usd":100000})
+print(result)
+
+## another way to execute the code
+amount = float(input("Enter the amount in USD: "))
+
+input1 = PortfolioState(amount_usd=amount)
+
+result = graph.invoke(input1)
+
+print(result)
