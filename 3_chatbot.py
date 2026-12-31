@@ -1,33 +1,54 @@
-from typing import Annotated, Literal
-from dotenv import load_dotenv
-load_dotenv()
-from typing_extensions  import TypedDict
-from langchain.chat_models import init_chat_model
-from langgraph.graph import StateGraph,START,END
-from langgraph.graph.message import add_messages
 import os
+from typing import Annotated
 
+from dotenv import load_dotenv
+from langchain.chat_models import init_chat_model
+from langgraph.graph import StateGraph, START, END
+from langgraph.graph.message import add_messages
+from typing_extensions import TypedDict
 
-api_key = os.getenv("ANTHROPIC_API_KEY")
-#print(f"ANTHROPIC_API_KEY: {api_key}")
+load_dotenv()
 
-#llm = init_chat_model("anthropic:claude-sonnet-4-5")
-#llm = init_chat_model("openai:gpt-4o-mini")
-llm = init_chat_model(
-    "anthropic:claude-sonnet-4-5",
-    api_key=api_key,
-    temperature=0.7,
-    max_tokens=1000,
-    top_p=0.9,
-    top_k=50,
+is_foundry = os.getenv("IS_FOUNDRY", "false").strip().lower() == "true"
 
-)
+if is_foundry:
+    from langchain_azure_ai.chat_models import AzureAIOpenAIApiChatModel
+
+    model_name = os.environ["AZURE_AI_DEPLOYMENT"]
+    api_key = os.environ["AZURE_AI_API_KEY"]
+    endpoint = os.environ["AZURE_AI_ENDPOINT"]
+
+    llm = AzureAIOpenAIApiChatModel(
+        model=model_name,
+        endpoint=endpoint,
+        credential=api_key,
+    )
+else:
+    model_name = os.environ["MODEL_NAME"]
+    provider = model_name.split(":")[0]
+    key_name = "GOOGLE_API_KEY" if provider == "google_genai" else f"{provider.upper()}_API_KEY"
+    api_key = os.environ[key_name]
+
+    llm = init_chat_model(
+        model=model_name,
+        api_key=api_key,
+        max_tokens=1000,
+        timeout=30,
+        max_retries=3,
+    )
+
 
 class State(TypedDict):
     messages:Annotated[list,add_messages]
 
-def chatbot(state:State) -> State:
-    return {"messages":[llm.invoke(state["messages"])]}
+def chatbot(state: State) -> State:
+    print("Calling the model...")
+
+    response = llm.invoke(state["messages"])
+
+    print("Response received!")
+
+    return {"messages": [response]}
 
 builder = StateGraph(State)
 builder.add_node("chatbot_node",chatbot)
