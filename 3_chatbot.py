@@ -15,7 +15,12 @@ api_key = os.getenv("ANTHROPIC_API_KEY")
 #llm = init_chat_model("openai:gpt-4o-mini")
 llm = init_chat_model(
     "anthropic:claude-sonnet-4-5",
-    api_key=api_key
+    api_key=api_key,
+    temperature=0.7,
+    max_tokens=1000,
+    top_p=0.9,
+    top_k=50,
+
 )
 
 class State(TypedDict):
