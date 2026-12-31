@@ -1,8 +1,8 @@
 # My first LangGraph workflow
 
-In [simple_graph.py](simple_graph.py), I start with an amount in US dollars, add 8%, then convert the new total to Indian rupees. I use a fixed example rate of ₹85 per dollar.
+In [1_simple_graph.py](1_simple_graph.py), I start with an amount in US dollars, add 8%, then convert the new total to Indian rupees. I use a fixed example rate of ₹85 per dollar.
 
-![Workflow from START through the two calculation nodes to END](simple_graph.png)
+![Workflow from START through the two calculation nodes to END](1_simple_graph.png)
 
 ## How the graph works
 
@@ -23,7 +23,7 @@ At `END`, the state contains all three values. The second node uses the **update
 
 ## Why I see two results
 
-When I run `python simple_graph.py`, the script saves and opens `simple_graph.png`. Then it runs the same graph twice.
+When I run `python 1_simple_graph.py`, the script saves and opens `1_simple_graph.png`. Then it runs the same graph twice.
 
 **First run** — I pass a fixed amount directly as a dictionary.
 

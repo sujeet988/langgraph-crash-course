@@ -8,6 +8,7 @@ class PortfolioState(TypedDict):
     total_inr:float
 
 def calc_total(state: PortfolioState) -> PortfolioState:
+    '''calculating 8 percent'''
     state['total_usd'] = state['amount_usd'] * 1.08
     return state
 
@@ -31,7 +32,7 @@ builder.add_edge("convert_to_inr_node",END)
 graph= builder.compile()
 
 # Save the graph beside this script and open it in Windows.
-image_path = Path(__file__).with_name("simple_graph.png")
+image_path = Path(__file__).with_name("1_simple_graph.png")
 image_path.write_bytes(graph.get_graph().draw_mermaid_png())
 os.startfile(image_path)
 
