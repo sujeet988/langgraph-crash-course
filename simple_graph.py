@@ -1,3 +1,5 @@
+import os
+from pathlib import Path
 from typing import TypedDict
 
 class PortfolioState(TypedDict):
@@ -28,8 +30,7 @@ builder.add_edge("convert_to_inr_node",END)
 ## compile 
 graph= builder.compile()
 
-## graph Display and this is optional
-from IPython.display import Image,display
-import os
-display(Image(graph.get_graph().draw_mermaid_png()))
-os.startfile("graph.png")
+# Save the graph beside this script and open it in Windows.
+image_path = Path(__file__).with_name("simple_graph.png")
+image_path.write_bytes(graph.get_graph().draw_mermaid_png())
+os.startfile(image_path)
