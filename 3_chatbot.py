@@ -50,7 +50,7 @@ def chatbot(state: State) -> State:
 
     return {"messages": [response]}
 
-## staart building the graph
+## start building the graph
 
 builder = StateGraph(State)
 ## add nodes 
@@ -68,10 +68,12 @@ message = {
     "role": "user",
     "content": "Who walked on the moon for the first time? Print only the name"
 }
+# message = {"role": "user", "content": "What is the latest price of MSFT stock?"} -- this answer will not give becasue model do not haev answer
 
 response = graph.invoke({"messages": [message]})
 
-print(response["messages"][-1].content)
+#print(response["messages"][-1].content)
+print(response["messages"][-1].text)
 
 
 
