@@ -10,33 +10,6 @@ load_dotenv()
 import os
 
 
-is_foundry = os.getenv("IS_FOUNDRY", "false").strip().lower() == "true"
-
-if is_foundry:
-    from langchain_azure_ai.chat_models import AzureAIOpenAIApiChatModel
-
-    model_name = os.environ["AZURE_AI_DEPLOYMENT"]
-    api_key = os.environ["AZURE_AI_API_KEY"]
-    endpoint = os.environ["AZURE_AI_ENDPOINT"]
-
-    llm = AzureAIOpenAIApiChatModel(
-        model=model_name,
-        endpoint=endpoint,
-        credential=api_key,
-    )
-else:
-    model_name = os.environ["MODEL_NAME"]
-    provider = model_name.split(":")[0]
-    key_name = "GOOGLE_API_KEY" if provider == "google_genai" else f"{provider.upper()}_API_KEY"
-    api_key = os.environ[key_name]
-
-    llm = init_chat_model(
-        model=model_name,
-        api_key=api_key,
-        max_tokens=1000,
-        timeout=30,
-        max_retries=3,
-    )
 
 
 
@@ -52,8 +25,7 @@ def get_stock_price(symbol:str) -> float:
     :param symbol: stock symbol
     :return: current price of the stock
     '''
-    return 
-    {
+    return {
         "MSFT":200.3,
         "AAPL":100.4,
         "AMZN":150.0,
@@ -62,7 +34,39 @@ def get_stock_price(symbol:str) -> float:
 
 tools = [get_stock_price]
 
-llm = init_chat_model("google_genai:gemini-2.0-flash")
+## init chat model 
+
+
+
+is_foundry = os.getenv("IS_FOUNDRY", "false").strip().lower() == "true"
+if is_foundry:
+    from langchain_azure_ai.chat_models import AzureAIOpenAIApiChatModel
+
+    model_name = os.environ["AZURE_AI_DEPLOYMENT"]
+    api_key = os.environ["AZURE_AI_API_KEY"]
+    endpoint = os.environ["AZURE_AI_ENDPOINT"]
+
+    llm = AzureAIOpenAIApiChatModel(
+        model=model_name,
+        endpoint=endpoint,
+        credential=api_key,
+    )
+else:
+    model_name = os.environ["MODEL_NAME"]
+    print(f"Using model: {model_name}")
+    provider = model_name.split(":")[0]
+    key_name = "GOOGLE_API_KEY" if provider == "google_genai" else f"{provider.upper()}_API_KEY"
+    api_key = os.environ[key_name]
+
+    llm = init_chat_model(
+        model=model_name,
+        api_key=api_key,
+        max_tokens=1000,
+        timeout=30,
+        max_retries=3,
+    )
+
+
 
 ## bind tools
 llm_with_tools = llm.bind_tools(tools)
@@ -70,7 +74,6 @@ llm_with_tools = llm.bind_tools(tools)
 ## now create chatbot
 def chatbot(state:State):
     print("Calling the model with tools...")
-    response = llm.invoke(state["messages"])
     response = llm_with_tools.invoke(state["messages"])
     print("Response received!")
     return {"messages": [response]}
@@ -84,6 +87,7 @@ builder.add_node("tools",ToolNode(tools))
 
 builder.add_edge(START,"chatbot")
 builder.add_conditional_edges("chatbot",tools_condition)
+#builder.add_edge("tools", "chatbot")
 
 graph=  builder.compile()
 
@@ -96,12 +100,23 @@ image_path.write_bytes(graph.get_graph().draw_mermaid_png())
 os.startfile(image_path)
 
 ## run test case 1
-message = {
-    "role": "user",
-    "content": "What is the price of AAPL stock right now?"
-}
+# message = {
+#     "role": "user",
+#     "content": "What is the price of AAPL stock right now?"
+# }
 
-state = graph.invoke({"messages":[message]})
-print(state["messages"][-1].content)
+# state = graph.invoke({"messages":[message]})
+# print(state["messages"][-1].content)
 
+##run test case 2
+state = graph.invoke({"messages": [{"role": "user", "content": "Who invented theory of relativity? print person name only"}]})
+#print(state["messages"][-1].content)
+print(state["messages"][-1].text)
+## answer will be "Albert Einstein" because model has answer for this question and it will not call the tool
 
+# Test 3: Show only the last message.
+
+msg = "I want to buy 20 AMZN stocks using current price. Then 15 MSFT. What will be the total cost?"
+
+state = graph.invoke({"messages": [{"role": "user", "content": msg}]})
+print(state["messages"][-1].text)
